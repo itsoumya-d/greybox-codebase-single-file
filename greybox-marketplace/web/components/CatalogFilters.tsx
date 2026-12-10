@@ -4,16 +4,8 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { buildCatalogHref, CATALOG_CATEGORIES } from '@/lib/catalog-query';
 import type { ListingCategory, MarketplaceCatalogFacet } from '@/lib/marketplace-types';
-
-const CATEGORIES: { value: ListingCategory; label: string }[] = [
-  { value: 'template', label: 'Templates' },
-  { value: 'asset-pack', label: 'Asset packs' },
-  { value: 'custom-skill', label: 'Skills' },
-  { value: 'custom-art-bible', label: 'Art bibles' },
-  { value: 'pro-module', label: 'Pro modules' },
-  { value: 'consulting-hour', label: 'Consulting' },
-];
 
 interface CatalogFiltersProps {
   initialQuery?: string;
@@ -28,13 +20,7 @@ export function CatalogFilters({ initialQuery = '', initialCategory, initialTag,
   const [query, setQuery] = useState(initialQuery);
 
   function push(updates: Record<string, string | undefined>): void {
-    const next = new URLSearchParams(params.toString());
-    for (const [key, value] of Object.entries(updates)) {
-      if (value === undefined || value === '') next.delete(key);
-      else next.set(key, value);
-    }
-    const qs = next.toString();
-    router.push(qs ? `/?${qs}` : '/');
+    router.push(buildCatalogHref(params.toString(), updates));
   }
 
   return (
@@ -62,7 +48,7 @@ export function CatalogFilters({ initialQuery = '', initialCategory, initialTag,
         >
           All
         </button>
-        {CATEGORIES.map((c) => (
+        {CATALOG_CATEGORIES.map((c) => (
           <button
             type="button"
             key={c.value}
