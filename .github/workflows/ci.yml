@@ -1,0 +1,85 @@
+name: Greybox Marketplace CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  marketplace-core:
+    name: Marketplace API & ledger (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: greybox-marketplace
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+          cache-dependency-path: greybox-marketplace/pnpm-lock.yaml
+      - name: Install marketplace dependencies
+        run: |
+          if command -v pnpm >/dev/null 2>&1; then
+            pnpm install --frozen-lockfile
+          elif [ ! -d node_modules/.pnpm ]; then
+            npx --yes pnpm@10.33.2 install --frozen-lockfile
+          fi
+      - name: Typecheck marketplace core
+        run: npm run typecheck
+      - name: Test marketplace core
+        run: npm run test
+      - name: Build marketplace core
+        run: npm run build
+
+  marketplace-web:
+    name: Marketplace React web (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: greybox-marketplace/web
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+          cache-dependency-path: greybox-marketplace/web/pnpm-lock.yaml
+      - name: Install web dependencies
+        run: |
+          if command -v pnpm >/dev/null 2>&1; then
+            pnpm install --frozen-lockfile
+          elif [ ! -d node_modules/.pnpm ]; then
+            npx --yes pnpm@10.33.2 install --frozen-lockfile
+          fi
+      - name: Typecheck React frontend
+        run: npm run typecheck
+      - name: Test React helpers & components
+        run: npm run test
+      - name: Build Next.js React app
+        run: npm run build

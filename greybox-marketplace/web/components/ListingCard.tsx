@@ -1,8 +1,9 @@
 // Proprietary and confidential. Copyright (c) 2026 Greybox Studio.
 
 import Link from 'next/link';
-import type { MarketplaceCatalogListing } from '@/lib/marketplace-types';
+import { formatCategoryLabel } from '@/lib/catalog-query';
 import { formatCurrencyCents } from '@/lib/format';
+import type { MarketplaceCatalogListing } from '@/lib/marketplace-types';
 
 export function ListingCard({ listing }: { listing: MarketplaceCatalogListing }) {
   return (
@@ -26,7 +27,7 @@ export function ListingCard({ listing }: { listing: MarketplaceCatalogListing })
           color: 'rgba(255,255,255,0.9)',
         }}
       >
-        {categoryLabel(listing.category)}
+        {formatCategoryLabel(listing.category)}
       </div>
       <div className="gb-listing-card-body">
         <div className="gb-listing-card-title">{listing.title}</div>
@@ -41,23 +42,4 @@ export function ListingCard({ listing }: { listing: MarketplaceCatalogListing })
       </div>
     </Link>
   );
-}
-
-function categoryLabel(category: MarketplaceCatalogListing['category']): string {
-  switch (category) {
-    case 'asset-pack':
-      return 'Asset pack';
-    case 'template':
-      return 'Template';
-    case 'custom-art-bible':
-      return 'Art bible';
-    case 'custom-skill':
-      return 'Skill';
-    case 'pro-module':
-      return 'Pro module';
-    case 'consulting-hour':
-      return 'Consulting';
-    default:
-      return category;
-  }
 }
